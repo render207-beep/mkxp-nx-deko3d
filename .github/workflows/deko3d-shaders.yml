@@ -1,0 +1,21 @@
+name: Shaders deko3d
+on: [push, workflow_dispatch]
+jobs:
+  uam:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkita64:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar shaders con uam
+        shell: bash
+        run: |
+          cd shader/deko3d
+          mkdir -p out
+          fallos=0
+          for f in *.vert.glsl *.frag.glsl; do
+            case "$f" in *.vert.glsl) s=vert ;; *) s=frag ;; esac
+            echo "== $f"
+            /opt/devkitpro/tools/bin/uam -s $s -o "out/${f%.glsl}.dksh" "$f" 2>&1 || { echo "FALLO: $f"; fallos=$((fallos+1)); }
+          done
+          echo "Fallos: $fallos"
+          test $fallos -eq 0
